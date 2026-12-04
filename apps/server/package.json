@@ -1,0 +1,34 @@
+{
+	"name": "@backend/server",
+	"type": "module",
+	"main": "src/index.ts",
+	"types": "./dist/src/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/src/index.d.ts"
+		}
+	},
+	"scripts": {
+		"dev": "concurrently -n api,types \"wrangler dev\" \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\"",
+		"deploy": "wrangler deploy --minify",
+		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
+		"db:push": "drizzle-kit push",
+		"build": "tsc -p tsconfig.build.json"
+	},
+	"dependencies": {
+		"@clerk/hono": "^0.1.110",
+		"@hono/zod-validator": "^0.9.1",
+		"@neondatabase/serverless": "^1.2.2",
+		"concurrently": "^10.0.7",
+		"dotenv": "^18.0.10",
+		"drizzle-orm": "^0.45.4",
+		"hono": "^4.13.16",
+		"nanoid": "^6.0.2",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"drizzle-kit": "^0.31.11",
+		"tsx": "^4.23.15",
+		"wrangler": "^4.110.0"
+	}
+}

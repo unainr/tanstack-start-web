@@ -5,6 +5,8 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import appCss from "../styles.css?url";
 import { ThemeProvider } from "#/components/theme/theme-provider";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
+import { Toaster } from "#/components/ui/sonner";
+
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -39,7 +41,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
 				<ClerkProvider>
 					<ThemeProvider defaultTheme="system" storageKey="theme">
+						
+
 						{children}
+					
+						<Toaster/>
 					</ThemeProvider>
 				</ClerkProvider>
 
