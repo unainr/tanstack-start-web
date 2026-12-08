@@ -56,6 +56,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 			if (!deleted) return c.json({ message: "Todo not found" }, 404);
 			return c.json(deleted);
 		},
-	);
+	)
+	
 
 export default app;

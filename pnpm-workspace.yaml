@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   esbuild: false
   workerd: false
+minimumReleaseAgeExclude:
+  - hono@5.0.0

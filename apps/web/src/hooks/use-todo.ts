@@ -55,7 +55,7 @@ export function useDelete(id:string) {
 
 			return res.json();
 		},
-		onSuccess: (_data, id) => {
+		onSuccess: (_data) => {
 			// invalidates every list variant (agent-scoped and "all"), since
 			// chatKeys.all is a prefix of every list key
 			queryClient.invalidateQueries({ queryKey: ["todo"] });

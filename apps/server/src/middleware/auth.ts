@@ -1,9 +1,9 @@
 // apps/api/src/middleware/auth.ts
 import { getAuth } from "@clerk/hono"
-import { createMiddleware } from "hono/factory"
+import { defineMiddleware } from "hono/handler"
 import { HTTPException } from "hono/http-exception"
 
-export const requireUser = createMiddleware<{
+export const requireUser = defineMiddleware<{
   Variables: { userId: string }
 }>(async (c, next) => {
   const auth = getAuth(c)
@@ -12,7 +12,7 @@ export const requireUser = createMiddleware<{
   await next()
 })
 
-export const requireAuth = createMiddleware<{
+export const requireAuth = defineMiddleware<{
   Variables: { userId: string; orgId?: string }
 }>(async (c, next) => {
   const auth = getAuth(c)
