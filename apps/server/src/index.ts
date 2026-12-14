@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { clerkMiddleware } from "@clerk/hono";
 import todo from "./routes/todo";
 import { logger } from "hono/logger";
+import chat from "./routes/chat";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
 	.basePath("/api")
@@ -19,7 +20,8 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 			secretKey: c.env.CLERK_SECRET_KEY,
 		})(c, next);
 	})
-	.route("/todo", todo);
+	.route("/todo", todo)
+	.route('/chat',chat)
 
 export default app;
 export type AppType = typeof app;
