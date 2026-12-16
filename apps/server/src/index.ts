@@ -3,6 +3,8 @@ import { cors } from "hono/cors";
 import { clerkMiddleware } from "@clerk/hono";
 import todo from "./routes/todo";
 import { logger } from "hono/logger";
+import salons from "./routes/salons";
+import uploadimage from "./routes/uploadimage";
 
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
@@ -20,7 +22,9 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 			secretKey: c.env.CLERK_SECRET_KEY,
 		})(c, next);
 	})
+	.route("/upload", uploadimage)
 	.route("/todo", todo)
+	.route("/salons",salons)
 	
 
 export default app;

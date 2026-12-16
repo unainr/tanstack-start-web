@@ -87,6 +87,9 @@ importers:
       '@fontsource-variable/noto-sans':
         specifier: ^5.3.0
         version: 5.3.0
+      '@imagekit/react':
+        specifier: ^5.0.3
+        version: 5.0.3(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@shadcn/react':
         specifier: ^0.3.1
         version: 0.3.1(@types/react@19.2.18)(react@19.2.8)
@@ -1111,6 +1114,15 @@ packages:
     peerDependencies:
       hono: '>=4.11.2'
       zod: ^3.25.0 || ^4.0.0
+
+  '@imagekit/javascript@5.5.1':
+    resolution: {integrity: sha512-eGEbZGKCqX/rC1iwceb1pLg5oHJhGkH68+i6JhFFSDktrdCMC/475a5R0Obtnk6IbIc4eV+1vynkK4WZFeLWEQ==}
+
+  '@imagekit/react@5.0.3':
+    resolution: {integrity: sha512-Hhct0SQZNstdjt5ich2dGsFOz1JyE6WX0VyhF7dTSljGeXD2PzVP8Ybc37nMgrWi2JhKCoikRz/6I/P7jEmEqQ==}
+    peerDependencies:
+      react: ^16.13.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+      react-dom: ^16.13.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -5848,6 +5860,14 @@ snapshots:
     dependencies:
       hono: 5.0.0
       zod: 4.6.7
+
+  '@imagekit/javascript@5.5.1': {}
+
+  '@imagekit/react@5.0.3(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      '@imagekit/javascript': 5.5.1
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
 
   '@img/colour@1.1.0': {}
 
