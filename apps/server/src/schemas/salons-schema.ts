@@ -18,6 +18,7 @@ const optionalText = (max: number) =>
 export const createSalonSchema = z.object({
   name: z.string().trim().min(2).max(80),
   logo: z.string().url().nullish(),
+  logoFileId: z.string().min(1).nullish(),  
   description: optionalText(500),
   address: optionalText(200),
   phone: optionalText(30),

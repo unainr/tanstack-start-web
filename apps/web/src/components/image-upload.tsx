@@ -17,7 +17,7 @@ type PreviewFile = {
 
 export function ImageUploader({
   multiple = true,
-  folder = "/seer",
+  folder = "/salons",
   onUploaded,
 }: {
   multiple?: boolean;
