@@ -33,6 +33,7 @@ export const salons = pgTable("salons", {
   name: text("name").notNull(),
   slug: text("slug").notNull(),
   logo: text("logo"),
+  logoFileId: text("logo_file_id"),   // NEW
   description: text("description"),                 // optional
   address: text("address"),
   phone: text("phone"),

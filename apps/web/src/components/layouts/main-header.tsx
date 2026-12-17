@@ -11,7 +11,7 @@ import { SignInButtonClerk } from "./sign-inbutton";
 
 const menuItems = [
 	{ name: "Home", href: "/" },
-	{ name: "About", href: "/about" },
+	{ name: "Salons", href: "/salons" },
 ];
 
 export function MainHeader() {
