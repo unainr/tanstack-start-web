@@ -12,7 +12,7 @@ const isValidTimezone = (tz: string) => {
 };
 
 // "" from an empty form field becomes null, so the owner can clear a field
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z.string().trim().max(max).transform((v) => v || null).nullish();
 
 export const createSalonSchema = z.object({

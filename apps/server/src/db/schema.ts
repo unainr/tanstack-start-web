@@ -54,6 +54,7 @@ export const staff = pgTable("staff", {
   salonId: text("salon_id").notNull().references(() => salons.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   image: text("image"),
+  imageFileId: text("image_file_id"),
   specialty: text("specialty"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: createdAt(),
