@@ -2,16 +2,33 @@ import { Hono } from "hono";
 import { requireUser } from "../middleware/auth";
 import { zValidator } from "@hono/zod-validator";
 import {
+	agentModeSchema,
 	createSalonSchema,
+	publishSchema,
 	salonIdParam,
 	updateSalonSchema,
 } from "../schemas/salons-schema";
 import { getDb } from "../db";
-import { salons } from "../db/schema";
+import { salons, services, staff, timeSlots } from "../db/schema";
 import { generateSlug } from "../lib/utils";
 import { and, desc, eq } from "drizzle-orm";
 import { deleteImageKitFile } from "../lib/image-kit-auth";
 
+type Db = ReturnType<typeof getDb>;
+
+// what the salon still needs before it can go public
+async function getReadiness(db: Db, salonId: string) {
+	const [serviceCount, staffCount, slotCount] = await Promise.all([
+		db.$count(services, and(eq(services.salonId, salonId), eq(services.isActive, true))),
+		db.$count(staff, and(eq(staff.salonId, salonId), eq(staff.isActive, true))),
+		db.$count(timeSlots, eq(timeSlots.salonId, salonId)),
+	]);
+	return {
+		hasService: serviceCount > 0,
+		hasStaff: staffCount > 0,
+		hasSlots: slotCount > 0,
+	};
+}
 const app = new Hono<{ Bindings: CloudflareBindings }>()
 	.use(requireUser)
 
@@ -49,7 +66,76 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 		return c.json(rows);
 	})
 	// apps/server/src/routes/salons.ts
+// GET /:id/readiness: setup checklist
+.get("/:id/readiness", zValidator("param", salonIdParam), async (c) => {
+	const { id } = c.req.valid("param");
+	const db = getDb(c.env.DATABASE_URL);
 
+	const [salon] = await db
+		.select({ id: salons.id })
+		.from(salons)
+		.where(and(eq(salons.id, id), eq(salons.ownerClerkId, c.get("userId"))));
+	if (!salon) return c.json({ error: "Salon not found" }, 404);
+
+	return c.json(await getReadiness(db, id));
+})
+
+// PATCH /:id/agent-mode: chat | voice | disabled (one column, so both can never be on)
+.patch(
+	"/:id/agent-mode",
+	zValidator("param", salonIdParam),
+	zValidator("json", agentModeSchema),
+	async (c) => {
+		const { id } = c.req.valid("param");
+		const { agentMode } = c.req.valid("json");
+		const db = getDb(c.env.DATABASE_URL);
+
+		const [updated] = await db
+			.update(salons)
+			.set({ agentMode })
+			.where(and(eq(salons.id, id), eq(salons.ownerClerkId, c.get("userId"))))
+			.returning({ id: salons.id, agentMode: salons.agentMode });
+		if (!updated) return c.json({ error: "Salon not found" }, 404);
+		return c.json(updated);
+	},
+)
+
+// PATCH /:id/publish: go live / take offline
+.patch(
+	"/:id/publish",
+	zValidator("param", salonIdParam),
+	zValidator("json", publishSchema),
+	async (c) => {
+		const { id } = c.req.valid("param");
+		const { isPublished } = c.req.valid("json");
+		const db = getDb(c.env.DATABASE_URL);
+
+		const [salon] = await db
+			.select({ id: salons.id })
+			.from(salons)
+			.where(and(eq(salons.id, id), eq(salons.ownerClerkId, c.get("userId"))));
+		if (!salon) return c.json({ error: "Salon not found" }, 404);
+
+		if (isPublished) {
+			const ready = await getReadiness(db, id);
+			const missing = [
+				!ready.hasService && "an active service",
+				!ready.hasStaff && "an active staff member",
+				!ready.hasSlots && "booking time slots",
+			].filter(Boolean);
+			if (missing.length) {
+				return c.json({ error: `Before publishing, add ${missing.join(", ")}` }, 400);
+			}
+		}
+
+		const [updated] = await db
+			.update(salons)
+			.set({ isPublished })
+			.where(eq(salons.id, id))
+			.returning({ id: salons.id, slug: salons.slug, isPublished: salons.isPublished });
+		return c.json(updated);
+	},
+)
 	// GET /:id — single salon (scoped to owner)
 	.get("/:id", requireUser, async (c) => {
 		const ownerId = c.get("userId");
@@ -126,6 +212,12 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 		if (!existing) {
 			return c.json({ error: "Salon not found" }, 404);
 		}
+
+			// 1. collect staff photo ids BEFORE the delete, because the cascade removes the rows
+	const photos = await db
+		.select({ fileId: staff.imageFileId })
+		.from(staff)
+		.where(eq(staff.salonId, id));
 		if (existing.logoFileId) {
 			try {
 				await deleteImageKitFile({
@@ -139,6 +231,17 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 				);	
 			}
 		}
+		// 3. staff photos: best effort, a missing photo should never block deleting the salon
+	await Promise.allSettled(
+		photos
+			.filter((p) => p.fileId)
+			.map((p) =>
+				deleteImageKitFile({
+					fileId: p.fileId!,
+					privateKey: c.env.IMAGEKIT_PRIVATE_KEY,
+				}),
+			),
+	);
 		await db
 			.delete(salons)
 			.where(and(eq(salons.id, id), eq(salons.ownerClerkId, ownerId)));

@@ -1,6 +1,6 @@
 // components/salon-card.tsx
 
-import { Pencil } from "lucide-react";
+import { Bot, Clock, Pencil, Tag, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,6 @@ type SalonCardProps = {
 };
 
 export function SalonCard({ salon }: SalonCardProps) {
-	
 	return (
 		<Card>
 			<CardHeader className="flex flex-row items-center gap-4">
@@ -66,6 +65,26 @@ export function SalonCard({ salon }: SalonCardProps) {
 						<Pencil className="mr-2 size-4" /> Edit
 					</Link>
 				</Button>
+				<Button asChild size="sm" variant="outline">
+					<Link to="/salons/staff" search={{ salonId: salon.id }}>
+						<Users className="mr-2 size-4" /> Staff
+					</Link>
+				</Button>
+				<Button asChild size="sm" variant="outline">
+					<Link to="/salons/services" search={{ salonId: salon.id }}>
+						<Tag className="mr-2 size-4" /> Services
+					</Link>
+				</Button>
+				<Button asChild size="sm" variant="outline">
+					<Link to="/salons/slots" search={{ salonId: salon.id }}>
+						<Clock className="mr-2 size-4" /> Time slots
+					</Link>
+				</Button>
+				<Button asChild size="sm" variant="outline">
+  <Link to="/salons/receptionist" search={{ salonId: salon.id }}>
+    <Bot className="mr-2 size-4" /> Receptionist
+  </Link>
+</Button>
 				{salon.isPublished && (
 					<Button asChild size="sm" variant="outline">
 						{/* <Link to={`/${salon.slug}`} target="_blank">

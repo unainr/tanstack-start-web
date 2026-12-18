@@ -5,6 +5,11 @@ import todo from "./routes/todo";
 import { logger } from "hono/logger";
 import salons from "./routes/salons";
 import uploadimage from "./routes/uploadimage";
+import staff from "./routes/staff";
+import services from "./routes/services";
+import timeSlots from "./routes/time-slots";
+
+import publicRoutes from "./routes/public";
 
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
@@ -25,7 +30,11 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 	.route("/upload", uploadimage)
 	.route("/todo", todo)
 	.route("/salons",salons)
-	
+	.route("/staff",staff)
+	.route("/services",services)
+	.route("/time-slots",timeSlots)
+	.route("/public", publicRoutes)
+
 
 export default app;
 export type AppType = typeof app;
