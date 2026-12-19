@@ -85,6 +85,7 @@ export function SalonCard({ salon }: SalonCardProps) {
     <Bot className="mr-2 size-4" /> Receptionist
   </Link>
 </Button>
+<Link to="/salons/appointments" search={{ salonId: salon.id }}>Appointments</Link>
 				{salon.isPublished && (
 					<Button asChild size="sm" variant="outline">
 						{/* <Link to={`/${salon.slug}`} target="_blank">
