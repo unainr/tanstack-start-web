@@ -9,20 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as HomeRouteRouteImport } from './routes/_home/route'
 import { Route as AuthSignUpsplatRouteImport } from './routes/_auth/sign-up$'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
 import { Route as HomeAboutRouteImport } from './routes/_home/about'
-import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as AuthSignInSplatRouteImport } from './routes/_auth/sign-in.$'
 import { Route as HomeSalonsIndexRouteImport } from './routes/_home/salons/index'
 import { Route as HomeSalonsSalonsIdRouteImport } from './routes/_home/salons/$salonsId'
+import { Route as HomeSalonsAppointmentsRouteImport } from './routes/_home/salons/appointments'
 import { Route as HomeSalonsReceptionistRouteImport } from './routes/_home/salons/receptionist'
 import { Route as HomeSalonsServicesRouteImport } from './routes/_home/salons/services'
 import { Route as HomeSalonsSlotsRouteImport } from './routes/_home/salons/slots'
 import { Route as HomeSalonsStaffRouteImport } from './routes/_home/salons/staff'
 
+const SlugRoute = SlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
@@ -46,11 +52,6 @@ const HomeAboutRoute = HomeAboutRouteImport.update({
   path: '/about',
   getParentRoute: () => HomeRouteRoute,
 } as any)
-const ApiSplatRoute = ApiSplatRouteImport.update({
-  id: '/api/$',
-  path: '/api/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthSignInSplatRoute = AuthSignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
@@ -64,6 +65,11 @@ const HomeSalonsIndexRoute = HomeSalonsIndexRouteImport.update({
 const HomeSalonsSalonsIdRoute = HomeSalonsSalonsIdRouteImport.update({
   id: '/salons/$salonsId',
   path: '/salons/$salonsId',
+  getParentRoute: () => HomeRouteRoute,
+} as any)
+const HomeSalonsAppointmentsRoute = HomeSalonsAppointmentsRouteImport.update({
+  id: '/salons/appointments',
+  path: '/salons/appointments',
   getParentRoute: () => HomeRouteRoute,
 } as any)
 const HomeSalonsReceptionistRoute = HomeSalonsReceptionistRouteImport.update({
@@ -89,11 +95,12 @@ const HomeSalonsStaffRoute = HomeSalonsStaffRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof HomeIndexRoute
+  '/$slug': typeof SlugRoute
   '/sign-up$': typeof AuthSignUpsplatRoute
   '/about': typeof HomeAboutRoute
-  '/api/$': typeof ApiSplatRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/salons/$salonsId': typeof HomeSalonsSalonsIdRoute
+  '/salons/appointments': typeof HomeSalonsAppointmentsRoute
   '/salons/receptionist': typeof HomeSalonsReceptionistRoute
   '/salons/services': typeof HomeSalonsServicesRoute
   '/salons/slots': typeof HomeSalonsSlotsRoute
@@ -102,11 +109,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof HomeIndexRoute
+  '/$slug': typeof SlugRoute
   '/sign-up$': typeof AuthSignUpsplatRoute
   '/about': typeof HomeAboutRoute
-  '/api/$': typeof ApiSplatRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
   '/salons/$salonsId': typeof HomeSalonsSalonsIdRoute
+  '/salons/appointments': typeof HomeSalonsAppointmentsRoute
   '/salons/receptionist': typeof HomeSalonsReceptionistRoute
   '/salons/services': typeof HomeSalonsServicesRoute
   '/salons/slots': typeof HomeSalonsSlotsRoute
@@ -117,12 +125,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_home': typeof HomeRouteRouteWithChildren
+  '/$slug': typeof SlugRoute
   '/_auth/sign-up$': typeof AuthSignUpsplatRoute
   '/_home/about': typeof HomeAboutRoute
-  '/api/$': typeof ApiSplatRoute
   '/_home/': typeof HomeIndexRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
   '/_home/salons/$salonsId': typeof HomeSalonsSalonsIdRoute
+  '/_home/salons/appointments': typeof HomeSalonsAppointmentsRoute
   '/_home/salons/receptionist': typeof HomeSalonsReceptionistRoute
   '/_home/salons/services': typeof HomeSalonsServicesRoute
   '/_home/salons/slots': typeof HomeSalonsSlotsRoute
@@ -133,11 +142,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$slug'
     | '/sign-up$'
     | '/about'
-    | '/api/$'
     | '/sign-in/$'
     | '/salons/$salonsId'
+    | '/salons/appointments'
     | '/salons/receptionist'
     | '/salons/services'
     | '/salons/slots'
@@ -146,11 +156,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$slug'
     | '/sign-up$'
     | '/about'
-    | '/api/$'
     | '/sign-in/$'
     | '/salons/$salonsId'
+    | '/salons/appointments'
     | '/salons/receptionist'
     | '/salons/services'
     | '/salons/slots'
@@ -160,12 +171,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_auth'
     | '/_home'
+    | '/$slug'
     | '/_auth/sign-up$'
     | '/_home/about'
-    | '/api/$'
     | '/_home/'
     | '/_auth/sign-in/$'
     | '/_home/salons/$salonsId'
+    | '/_home/salons/appointments'
     | '/_home/salons/receptionist'
     | '/_home/salons/services'
     | '/_home/salons/slots'
@@ -176,11 +188,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   HomeRouteRoute: typeof HomeRouteRouteWithChildren
-  ApiSplatRoute: typeof ApiSplatRoute
+  SlugRoute: typeof SlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/$slug': {
+      id: '/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof SlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -216,13 +235,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeAboutRouteImport
       parentRoute: typeof HomeRouteRoute
     }
-    '/api/$': {
-      id: '/api/$'
-      path: '/api/$'
-      fullPath: '/api/$'
-      preLoaderRoute: typeof ApiSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_auth/sign-in/$': {
       id: '/_auth/sign-in/$'
       path: '/sign-in/$'
@@ -242,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/salons/$salonsId'
       fullPath: '/salons/$salonsId'
       preLoaderRoute: typeof HomeSalonsSalonsIdRouteImport
+      parentRoute: typeof HomeRouteRoute
+    }
+    '/_home/salons/appointments': {
+      id: '/_home/salons/appointments'
+      path: '/salons/appointments'
+      fullPath: '/salons/appointments'
+      preLoaderRoute: typeof HomeSalonsAppointmentsRouteImport
       parentRoute: typeof HomeRouteRoute
     }
     '/_home/salons/receptionist': {
@@ -293,6 +312,7 @@ interface HomeRouteRouteChildren {
   HomeAboutRoute: typeof HomeAboutRoute
   HomeIndexRoute: typeof HomeIndexRoute
   HomeSalonsSalonsIdRoute: typeof HomeSalonsSalonsIdRoute
+  HomeSalonsAppointmentsRoute: typeof HomeSalonsAppointmentsRoute
   HomeSalonsReceptionistRoute: typeof HomeSalonsReceptionistRoute
   HomeSalonsServicesRoute: typeof HomeSalonsServicesRoute
   HomeSalonsSlotsRoute: typeof HomeSalonsSlotsRoute
@@ -304,6 +324,7 @@ const HomeRouteRouteChildren: HomeRouteRouteChildren = {
   HomeAboutRoute: HomeAboutRoute,
   HomeIndexRoute: HomeIndexRoute,
   HomeSalonsSalonsIdRoute: HomeSalonsSalonsIdRoute,
+  HomeSalonsAppointmentsRoute: HomeSalonsAppointmentsRoute,
   HomeSalonsReceptionistRoute: HomeSalonsReceptionistRoute,
   HomeSalonsServicesRoute: HomeSalonsServicesRoute,
   HomeSalonsSlotsRoute: HomeSalonsSlotsRoute,
@@ -318,7 +339,7 @@ const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   AuthRouteRoute: AuthRouteRouteWithChildren,
   HomeRouteRoute: HomeRouteRouteWithChildren,
-  ApiSplatRoute: ApiSplatRoute,
+  SlugRoute: SlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

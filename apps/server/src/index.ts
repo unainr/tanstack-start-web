@@ -10,6 +10,8 @@ import services from "./routes/services";
 import timeSlots from "./routes/time-slots";
 
 import publicRoutes from "./routes/public";
+import appointments from "./routes/appointments";
+import voice from "./routes/voice";
 
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
@@ -34,7 +36,8 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 	.route("/services",services)
 	.route("/time-slots",timeSlots)
 	.route("/public", publicRoutes)
-
+	.route("/appointments",appointments)
+	.route("/voice",voice)
 
 export default app;
 export type AppType = typeof app;

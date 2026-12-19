@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte } from "drizzle-orm";
 import { getDb } from "../db";
 import { appointments, salons, services } from "../db/schema";
 ;
@@ -6,6 +6,7 @@ import { localDateOf } from "../lib/time";
 import { AvailabilityError, getAvailableSlots } from "../services/availability";
 
 type Db = ReturnType<typeof getDb>;
+const MAX_UPCOMING_PER_PHONE = 3;
 
 export class BookingError extends Error {
     constructor(message: string, public status: 400 | 404 | 409 = 409) {
@@ -44,7 +45,22 @@ export async function createBooking(db: Db, input: BookingInput) {
     // 1. same request sent twice (retry, double click): return the first result
     const existing = await findByKey(db, input.salonId, input.idempotencyKey);
     if (existing) return { appointment: existing, replayed: true };
-
+	// NEW: paste the cap here
+	const upcoming = await db.$count(
+		appointments,
+		and(
+			eq(appointments.salonId, input.salonId),
+			eq(appointments.customerPhone, input.customerPhone),
+			eq(appointments.status, "confirmed"),
+			gte(appointments.endAt, new Date()),
+		),
+	);
+	if (upcoming >= MAX_UPCOMING_PER_PHONE) {
+		throw new BookingError(
+			"This phone number already has 3 upcoming appointments. Please contact the salon to book more.",
+			409,
+		);
+	}
     const [salon] = await db
         .select({ timezone: salons.timezone })
         .from(salons)

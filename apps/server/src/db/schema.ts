@@ -1,3 +1,4 @@
+import { UIMessage } from "ai";
 import { relations } from "drizzle-orm";
 import {
 	pgTable,
@@ -109,7 +110,7 @@ export const chatSessions = pgTable("chat_sessions", {
   id: id(),
   salonId: text("salon_id").notNull().references(() => salons.id, { onDelete: "cascade" }),
   channel: text("channel").notNull(),               // "chat" | "voice"
-  messages: jsonb("messages").$type<{ role: string; content: string }[]>().notNull().default([]),
+ messages: jsonb("messages").$type<UIMessage[]>().notNull().default([]),
   bookingDraft: jsonb("booking_draft").$type<BookingDraft>().notNull().default({}),
   createdAt: createdAt(),
 }, (t) => [index("chat_sessions_salon_idx").on(t.salonId, t.createdAt)]);
