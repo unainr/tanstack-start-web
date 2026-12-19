@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react"
-import Vapi from "@vapi-ai/web"
+import VapiImport from "@vapi-ai/web"
 import { Loader2, Mic, PhoneOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { client } from "@/lib/hono"
+import { env } from "#/lib/env"
+
+// Runtime class: unwraps the CJS/ESM interop shape so `new Vapi()` works
+const Vapi: typeof VapiImport = (VapiImport as any).default ?? VapiImport
+type Vapi = InstanceType<typeof VapiImport>
 
 type Line = { role: "user" | "assistant"; text: string }
 type Status = "idle" | "connecting" | "live"
@@ -16,7 +21,7 @@ export function VoicePanel({ slug }: { slug: string }) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const key = import.meta.env.VITE_VAPI_PUBLIC_KEY
+    const key = env.vapiKey
     if (!key) {
       setError("Voice booking isn't configured yet.")
       return
