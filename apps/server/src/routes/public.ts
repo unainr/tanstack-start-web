@@ -22,6 +22,7 @@ import { createBookingTools } from "../tools/tools";
 import { rateLimit } from "../middleware/rate-limit";
 import { signVoiceToken } from "../lib/voice-token";
 import { buildVoiceAssistant } from "../lib/ai/voice";
+import { hasProPlan } from "../lib/polar";
 
 const bookingBody = z.object({
 	serviceId: z.string().min(1),
@@ -94,6 +95,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 				timezone: salons.timezone,
 				currency: salons.currency,
 				agentMode: salons.agentMode,
+				ownerClerkId: salons.ownerClerkId, // NEW
 			})
 			.from(salons)
 			.where(and(eq(salons.slug, slug), eq(salons.isPublished, true)));
@@ -101,7 +103,22 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 		if (salon.agentMode !== "voice") {
 			return c.json({ error: "Voice booking isn't available for this salon" }, 403);
 		}
-
+// NEW: voice is a Pro feature, so check the salon owner's plan
+			let ownerIsPro = false;
+			try {
+				ownerIsPro = await hasProPlan(c.env, salon.ownerClerkId);
+			} catch (error) {
+				console.error("plan check failed", error);
+			}
+			if (!ownerIsPro) {
+				return c.json(
+					{
+						error:
+							"Voice booking is unavailable right now. Please contact the salon directly.",
+					},
+					403,
+				);
+			}
 		const [session] = await db
 			.insert(chatSessions)
 			.values({ salonId: salon.id, channel: "voice" })
@@ -179,7 +196,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 					currency: salon.currency,
 					sessionId: id,
 				}),
-				stopWhen: stepCountIs(6), // lets the model call several tools in one turn
+				stopWhen: stepCountIs(3), // lets the model call several tools in one turn
 				temperature: 0.3,
 			});
 
