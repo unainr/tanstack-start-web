@@ -1,13 +1,15 @@
-import { MainHeader } from '#/components/layouts/main-header'
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { MainHeader } from "#/components/layouts/main-header";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_home')({
-  component: RouteComponent,
-})
+export const Route = createFileRoute("/_home")({
+	component: RouteComponent,
+});
 
 function RouteComponent() {
-  return <>
-  <MainHeader/>
-    <Outlet/>
-  </>
+	return (
+		<>
+			<MainHeader />
+			<Outlet />
+		</>
+	);
 }

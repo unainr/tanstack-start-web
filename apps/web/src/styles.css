@@ -34,13 +34,13 @@
     --chart-4: oklch(0.488 0.243 264.376);
     --chart-5: oklch(0.424 0.199 265.638);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
+    --sidebar: oklch(0.975 0.004 264);
     --sidebar-foreground: oklch(0.141 0.005 285.823);
     --sidebar-primary: oklch(0.546 0.245 262.881);
     --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-    --sidebar-accent: oklch(0.967 0.001 286.375);
-    --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-    --sidebar-border: oklch(0.92 0.004 286.32);
+    --sidebar-accent: oklch(0.935 0.012 264);
+    --sidebar-accent-foreground: oklch(0.21 0.015 264);
+    --sidebar-border: oklch(0.91 0.006 264);
     --sidebar-ring: oklch(0.705 0.015 286.067);
 }
 
@@ -68,11 +68,11 @@
     --chart-3: oklch(0.546 0.245 262.881);
     --chart-4: oklch(0.488 0.243 264.376);
     --chart-5: oklch(0.424 0.199 265.638);
-    --sidebar: oklch(0.21 0.006 285.885);
+    --sidebar: oklch(0.165 0.008 264);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.623 0.214 259.815);
     --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-    --sidebar-accent: oklch(0.274 0.006 286.033);
+    --sidebar-accent: oklch(0.24 0.014 264);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.552 0.016 285.938);
@@ -134,4 +134,150 @@
   html {
     @apply font-sans;
     }
+}
+
+/* ---------- Scroll walk-in hero (scoped to home page) ---------- */
+
+.hero-walk {
+  --u: calc(100vw / 1440);
+  --hw-ink: #141821;
+  --hw-dark: #0f141e;
+  --hw-mid: #433a2d;
+  --hw-brass: #b8893a;
+  --hw-brass-hi: #d2a65a;
+  --hw-cream: #f1eee8;
+  background-color: var(--hw-dark);
+  color: var(--hw-cream);
+}
+
+@media (max-width: 1023px) {
+  .hero-walk {
+    --u: calc(100vw / 1000);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-walk {
+    --u: calc(100vw / 420);
+  }
+}
+
+.font-archivo-wide {
+  font-family: "Archivo", sans-serif;
+  font-variation-settings: "wdth" 125;
+  font-stretch: 125%;
+}
+
+.font-instrument-serif {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+}
+
+.font-hero-body {
+  font-family: "Inter", "Geist Variable", sans-serif;
+}
+
+@keyframes hero-cue-nudge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes hero-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(16 * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-load-rise {
+  opacity: 0;
+  animation: hero-rise-in 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-chevron-nudge {
+  animation: hero-cue-nudge 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-chevron-nudge {
+    animation: none;
+  }
+  .hero-load-rise {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  font-family: "Archivo", sans-serif;
+  font-variation-settings: "wdth" 125;
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: calc(13 * var(--u));
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: calc(16 * var(--u)) calc(26 * var(--u));
+  white-space: nowrap;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-2px);
+}
+
+.hero-btn-brass {
+  background-color: var(--hw-brass);
+  color: var(--hw-ink);
+  border: 1px solid transparent;
+}
+
+.hero-btn-brass:hover {
+  background-color: var(--hw-brass-hi);
+  box-shadow: 0 12px 32px -12px rgba(210, 166, 90, 0.45);
+}
+
+.hero-btn-ghost {
+  background-color: rgba(15, 20, 30, 0.24);
+  color: var(--hw-cream);
+  border: 1px solid rgba(241, 238, 232, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hero-btn-ghost:hover {
+  border-color: var(--hw-cream);
+  background-color: rgba(241, 238, 232, 0.12);
+}
+
+.hero-idle-video {
+  object-position: 50% 50%;
+}
+
+@media (max-width: 767px) {
+  .hero-idle-video {
+    object-position: 38% 50%;
+  }
+  .hero-btn {
+    padding: calc(15 * var(--u)) calc(18 * var(--u));
+    font-size: calc(12 * var(--u));
+  }
 }

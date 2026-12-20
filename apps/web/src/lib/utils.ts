@@ -10,3 +10,36 @@ export function formatDateTime(iso: string, timeZone: string) {
 		hourCycle: "h23",
 	}).format(new Date(iso));
 }
+
+
+
+export const TIMEZONES = [
+	"Asia/Karachi",
+	"Asia/Dubai",
+	"Asia/Riyadh",
+	"Europe/London",
+	"America/New_York",
+	"America/Los_Angeles",
+	"Australia/Sydney",
+];
+export const CURRENCIES = ["PKR", "USD", "GBP", "AED", "SAR", "EUR"];
+
+export type SalonFormValues = {
+	name: string;
+	logo: string | null;
+	logoFileId: string | null;
+	description: string;
+	address: string;
+	phone: string;
+	email: string;
+	timezone: string;
+	currency: string;
+};
+
+export type SalonFormProps = {
+	defaultValues?: Partial<SalonFormValues>;
+	salonId?: string;
+	title?: string;
+	description?: string;
+	submitLabel?: string;
+};

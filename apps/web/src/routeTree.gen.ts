@@ -11,18 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
+import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as HomeRouteRouteImport } from './routes/_home/route'
 import { Route as AuthSignUpsplatRouteImport } from './routes/_auth/sign-up$'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
 import { Route as HomeAboutRouteImport } from './routes/_home/about'
 import { Route as AuthSignInSplatRouteImport } from './routes/_auth/sign-in.$'
-import { Route as HomeSalonsIndexRouteImport } from './routes/_home/salons/index'
-import { Route as HomeSalonsSalonsIdRouteImport } from './routes/_home/salons/$salonsId'
-import { Route as HomeSalonsAppointmentsRouteImport } from './routes/_home/salons/appointments'
-import { Route as HomeSalonsReceptionistRouteImport } from './routes/_home/salons/receptionist'
-import { Route as HomeSalonsServicesRouteImport } from './routes/_home/salons/services'
-import { Route as HomeSalonsSlotsRouteImport } from './routes/_home/salons/slots'
-import { Route as HomeSalonsStaffRouteImport } from './routes/_home/salons/staff'
+import { Route as DashboardSalonsIndexRouteImport } from './routes/_dashboard/salons/index'
+import { Route as DashboardSalonsSalonsIdRouteImport } from './routes/_dashboard/salons/$salonsId'
+import { Route as DashboardSalonsAppointmentsRouteImport } from './routes/_dashboard/salons/appointments'
+import { Route as DashboardSalonsNewRouteImport } from './routes/_dashboard/salons/new'
+import { Route as DashboardSalonsReceptionistRouteImport } from './routes/_dashboard/salons/receptionist'
+import { Route as DashboardSalonsServicesRouteImport } from './routes/_dashboard/salons/services'
+import { Route as DashboardSalonsSlotsRouteImport } from './routes/_dashboard/salons/slots'
+import { Route as DashboardSalonsStaffRouteImport } from './routes/_dashboard/salons/staff'
 
 const SlugRoute = SlugRouteImport.update({
   id: '/$slug',
@@ -31,6 +33,10 @@ const SlugRoute = SlugRouteImport.update({
 } as any)
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HomeRouteRoute = HomeRouteRouteImport.update({
@@ -57,40 +63,47 @@ const AuthSignInSplatRoute = AuthSignInSplatRouteImport.update({
   path: '/sign-in/$',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const HomeSalonsIndexRoute = HomeSalonsIndexRouteImport.update({
+const DashboardSalonsIndexRoute = DashboardSalonsIndexRouteImport.update({
   id: '/salons/',
   path: '/salons/',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const HomeSalonsSalonsIdRoute = HomeSalonsSalonsIdRouteImport.update({
+const DashboardSalonsSalonsIdRoute = DashboardSalonsSalonsIdRouteImport.update({
   id: '/salons/$salonsId',
   path: '/salons/$salonsId',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const HomeSalonsAppointmentsRoute = HomeSalonsAppointmentsRouteImport.update({
-  id: '/salons/appointments',
-  path: '/salons/appointments',
-  getParentRoute: () => HomeRouteRoute,
+const DashboardSalonsAppointmentsRoute =
+  DashboardSalonsAppointmentsRouteImport.update({
+    id: '/salons/appointments',
+    path: '/salons/appointments',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardSalonsNewRoute = DashboardSalonsNewRouteImport.update({
+  id: '/salons/new',
+  path: '/salons/new',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const HomeSalonsReceptionistRoute = HomeSalonsReceptionistRouteImport.update({
-  id: '/salons/receptionist',
-  path: '/salons/receptionist',
-  getParentRoute: () => HomeRouteRoute,
-} as any)
-const HomeSalonsServicesRoute = HomeSalonsServicesRouteImport.update({
+const DashboardSalonsReceptionistRoute =
+  DashboardSalonsReceptionistRouteImport.update({
+    id: '/salons/receptionist',
+    path: '/salons/receptionist',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
+const DashboardSalonsServicesRoute = DashboardSalonsServicesRouteImport.update({
   id: '/salons/services',
   path: '/salons/services',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const HomeSalonsSlotsRoute = HomeSalonsSlotsRouteImport.update({
+const DashboardSalonsSlotsRoute = DashboardSalonsSlotsRouteImport.update({
   id: '/salons/slots',
   path: '/salons/slots',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
-const HomeSalonsStaffRoute = HomeSalonsStaffRouteImport.update({
+const DashboardSalonsStaffRoute = DashboardSalonsStaffRouteImport.update({
   id: '/salons/staff',
   path: '/salons/staff',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -99,13 +112,14 @@ export interface FileRoutesByFullPath {
   '/sign-up$': typeof AuthSignUpsplatRoute
   '/about': typeof HomeAboutRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
-  '/salons/$salonsId': typeof HomeSalonsSalonsIdRoute
-  '/salons/appointments': typeof HomeSalonsAppointmentsRoute
-  '/salons/receptionist': typeof HomeSalonsReceptionistRoute
-  '/salons/services': typeof HomeSalonsServicesRoute
-  '/salons/slots': typeof HomeSalonsSlotsRoute
-  '/salons/staff': typeof HomeSalonsStaffRoute
-  '/salons/': typeof HomeSalonsIndexRoute
+  '/salons/$salonsId': typeof DashboardSalonsSalonsIdRoute
+  '/salons/appointments': typeof DashboardSalonsAppointmentsRoute
+  '/salons/new': typeof DashboardSalonsNewRoute
+  '/salons/receptionist': typeof DashboardSalonsReceptionistRoute
+  '/salons/services': typeof DashboardSalonsServicesRoute
+  '/salons/slots': typeof DashboardSalonsSlotsRoute
+  '/salons/staff': typeof DashboardSalonsStaffRoute
+  '/salons/': typeof DashboardSalonsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof HomeIndexRoute
@@ -113,30 +127,33 @@ export interface FileRoutesByTo {
   '/sign-up$': typeof AuthSignUpsplatRoute
   '/about': typeof HomeAboutRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
-  '/salons/$salonsId': typeof HomeSalonsSalonsIdRoute
-  '/salons/appointments': typeof HomeSalonsAppointmentsRoute
-  '/salons/receptionist': typeof HomeSalonsReceptionistRoute
-  '/salons/services': typeof HomeSalonsServicesRoute
-  '/salons/slots': typeof HomeSalonsSlotsRoute
-  '/salons/staff': typeof HomeSalonsStaffRoute
-  '/salons': typeof HomeSalonsIndexRoute
+  '/salons/$salonsId': typeof DashboardSalonsSalonsIdRoute
+  '/salons/appointments': typeof DashboardSalonsAppointmentsRoute
+  '/salons/new': typeof DashboardSalonsNewRoute
+  '/salons/receptionist': typeof DashboardSalonsReceptionistRoute
+  '/salons/services': typeof DashboardSalonsServicesRoute
+  '/salons/slots': typeof DashboardSalonsSlotsRoute
+  '/salons/staff': typeof DashboardSalonsStaffRoute
+  '/salons': typeof DashboardSalonsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteRouteWithChildren
+  '/_dashboard': typeof DashboardRouteRouteWithChildren
   '/_home': typeof HomeRouteRouteWithChildren
   '/$slug': typeof SlugRoute
   '/_auth/sign-up$': typeof AuthSignUpsplatRoute
   '/_home/about': typeof HomeAboutRoute
   '/_home/': typeof HomeIndexRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
-  '/_home/salons/$salonsId': typeof HomeSalonsSalonsIdRoute
-  '/_home/salons/appointments': typeof HomeSalonsAppointmentsRoute
-  '/_home/salons/receptionist': typeof HomeSalonsReceptionistRoute
-  '/_home/salons/services': typeof HomeSalonsServicesRoute
-  '/_home/salons/slots': typeof HomeSalonsSlotsRoute
-  '/_home/salons/staff': typeof HomeSalonsStaffRoute
-  '/_home/salons/': typeof HomeSalonsIndexRoute
+  '/_dashboard/salons/$salonsId': typeof DashboardSalonsSalonsIdRoute
+  '/_dashboard/salons/appointments': typeof DashboardSalonsAppointmentsRoute
+  '/_dashboard/salons/new': typeof DashboardSalonsNewRoute
+  '/_dashboard/salons/receptionist': typeof DashboardSalonsReceptionistRoute
+  '/_dashboard/salons/services': typeof DashboardSalonsServicesRoute
+  '/_dashboard/salons/slots': typeof DashboardSalonsSlotsRoute
+  '/_dashboard/salons/staff': typeof DashboardSalonsStaffRoute
+  '/_dashboard/salons/': typeof DashboardSalonsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -148,6 +165,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/salons/$salonsId'
     | '/salons/appointments'
+    | '/salons/new'
     | '/salons/receptionist'
     | '/salons/services'
     | '/salons/slots'
@@ -162,6 +180,7 @@ export interface FileRouteTypes {
     | '/sign-in/$'
     | '/salons/$salonsId'
     | '/salons/appointments'
+    | '/salons/new'
     | '/salons/receptionist'
     | '/salons/services'
     | '/salons/slots'
@@ -170,23 +189,26 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_auth'
+    | '/_dashboard'
     | '/_home'
     | '/$slug'
     | '/_auth/sign-up$'
     | '/_home/about'
     | '/_home/'
     | '/_auth/sign-in/$'
-    | '/_home/salons/$salonsId'
-    | '/_home/salons/appointments'
-    | '/_home/salons/receptionist'
-    | '/_home/salons/services'
-    | '/_home/salons/slots'
-    | '/_home/salons/staff'
-    | '/_home/salons/'
+    | '/_dashboard/salons/$salonsId'
+    | '/_dashboard/salons/appointments'
+    | '/_dashboard/salons/new'
+    | '/_dashboard/salons/receptionist'
+    | '/_dashboard/salons/services'
+    | '/_dashboard/salons/slots'
+    | '/_dashboard/salons/staff'
+    | '/_dashboard/salons/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   HomeRouteRoute: typeof HomeRouteRouteWithChildren
   SlugRoute: typeof SlugRoute
 }
@@ -205,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_dashboard': {
+      id: '/_dashboard'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_home': {
@@ -242,54 +271,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInSplatRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/_home/salons/': {
-      id: '/_home/salons/'
+    '/_dashboard/salons/': {
+      id: '/_dashboard/salons/'
       path: '/salons'
       fullPath: '/salons/'
-      preLoaderRoute: typeof HomeSalonsIndexRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof DashboardSalonsIndexRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/_home/salons/$salonsId': {
-      id: '/_home/salons/$salonsId'
+    '/_dashboard/salons/$salonsId': {
+      id: '/_dashboard/salons/$salonsId'
       path: '/salons/$salonsId'
       fullPath: '/salons/$salonsId'
-      preLoaderRoute: typeof HomeSalonsSalonsIdRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof DashboardSalonsSalonsIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/_home/salons/appointments': {
-      id: '/_home/salons/appointments'
+    '/_dashboard/salons/appointments': {
+      id: '/_dashboard/salons/appointments'
       path: '/salons/appointments'
       fullPath: '/salons/appointments'
-      preLoaderRoute: typeof HomeSalonsAppointmentsRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof DashboardSalonsAppointmentsRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/_home/salons/receptionist': {
-      id: '/_home/salons/receptionist'
+    '/_dashboard/salons/new': {
+      id: '/_dashboard/salons/new'
+      path: '/salons/new'
+      fullPath: '/salons/new'
+      preLoaderRoute: typeof DashboardSalonsNewRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/salons/receptionist': {
+      id: '/_dashboard/salons/receptionist'
       path: '/salons/receptionist'
       fullPath: '/salons/receptionist'
-      preLoaderRoute: typeof HomeSalonsReceptionistRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof DashboardSalonsReceptionistRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/_home/salons/services': {
-      id: '/_home/salons/services'
+    '/_dashboard/salons/services': {
+      id: '/_dashboard/salons/services'
       path: '/salons/services'
       fullPath: '/salons/services'
-      preLoaderRoute: typeof HomeSalonsServicesRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof DashboardSalonsServicesRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/_home/salons/slots': {
-      id: '/_home/salons/slots'
+    '/_dashboard/salons/slots': {
+      id: '/_dashboard/salons/slots'
       path: '/salons/slots'
       fullPath: '/salons/slots'
-      preLoaderRoute: typeof HomeSalonsSlotsRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof DashboardSalonsSlotsRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
-    '/_home/salons/staff': {
-      id: '/_home/salons/staff'
+    '/_dashboard/salons/staff': {
+      id: '/_dashboard/salons/staff'
       path: '/salons/staff'
       fullPath: '/salons/staff'
-      preLoaderRoute: typeof HomeSalonsStaffRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof DashboardSalonsStaffRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
   }
 }
@@ -308,28 +344,40 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
+interface DashboardRouteRouteChildren {
+  DashboardSalonsSalonsIdRoute: typeof DashboardSalonsSalonsIdRoute
+  DashboardSalonsAppointmentsRoute: typeof DashboardSalonsAppointmentsRoute
+  DashboardSalonsNewRoute: typeof DashboardSalonsNewRoute
+  DashboardSalonsReceptionistRoute: typeof DashboardSalonsReceptionistRoute
+  DashboardSalonsServicesRoute: typeof DashboardSalonsServicesRoute
+  DashboardSalonsSlotsRoute: typeof DashboardSalonsSlotsRoute
+  DashboardSalonsStaffRoute: typeof DashboardSalonsStaffRoute
+  DashboardSalonsIndexRoute: typeof DashboardSalonsIndexRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardSalonsSalonsIdRoute: DashboardSalonsSalonsIdRoute,
+  DashboardSalonsAppointmentsRoute: DashboardSalonsAppointmentsRoute,
+  DashboardSalonsNewRoute: DashboardSalonsNewRoute,
+  DashboardSalonsReceptionistRoute: DashboardSalonsReceptionistRoute,
+  DashboardSalonsServicesRoute: DashboardSalonsServicesRoute,
+  DashboardSalonsSlotsRoute: DashboardSalonsSlotsRoute,
+  DashboardSalonsStaffRoute: DashboardSalonsStaffRoute,
+  DashboardSalonsIndexRoute: DashboardSalonsIndexRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
+
 interface HomeRouteRouteChildren {
   HomeAboutRoute: typeof HomeAboutRoute
   HomeIndexRoute: typeof HomeIndexRoute
-  HomeSalonsSalonsIdRoute: typeof HomeSalonsSalonsIdRoute
-  HomeSalonsAppointmentsRoute: typeof HomeSalonsAppointmentsRoute
-  HomeSalonsReceptionistRoute: typeof HomeSalonsReceptionistRoute
-  HomeSalonsServicesRoute: typeof HomeSalonsServicesRoute
-  HomeSalonsSlotsRoute: typeof HomeSalonsSlotsRoute
-  HomeSalonsStaffRoute: typeof HomeSalonsStaffRoute
-  HomeSalonsIndexRoute: typeof HomeSalonsIndexRoute
 }
 
 const HomeRouteRouteChildren: HomeRouteRouteChildren = {
   HomeAboutRoute: HomeAboutRoute,
   HomeIndexRoute: HomeIndexRoute,
-  HomeSalonsSalonsIdRoute: HomeSalonsSalonsIdRoute,
-  HomeSalonsAppointmentsRoute: HomeSalonsAppointmentsRoute,
-  HomeSalonsReceptionistRoute: HomeSalonsReceptionistRoute,
-  HomeSalonsServicesRoute: HomeSalonsServicesRoute,
-  HomeSalonsSlotsRoute: HomeSalonsSlotsRoute,
-  HomeSalonsStaffRoute: HomeSalonsStaffRoute,
-  HomeSalonsIndexRoute: HomeSalonsIndexRoute,
 }
 
 const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(
@@ -338,6 +386,7 @@ const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthRouteRoute: AuthRouteRouteWithChildren,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
   HomeRouteRoute: HomeRouteRouteWithChildren,
   SlugRoute: SlugRoute,
 }
