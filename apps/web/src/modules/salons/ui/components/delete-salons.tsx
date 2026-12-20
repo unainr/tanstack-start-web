@@ -15,7 +15,7 @@ export function DeleteSalonButton({ id, name }: { id: string; name: string }) {
 const handleDelete = () => {
 		mutate(undefined, {
 			onSuccess: () => {
-				toast.success("Product deleted successfully");
+				toast.success("Salon deleted successfully");
 			},
 		});
 	};

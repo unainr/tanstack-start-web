@@ -34,7 +34,7 @@ export const SignInButtonClerk = () => {
             asChild
             className="h-9.5 rounded-full px-4 text-sm font-medium shadow-none"
           >
-            <Link to="/">Dashboard</Link>
+            <Link to="/salons">Dashboard</Link>
           </Button>
         </div>
       </Show>

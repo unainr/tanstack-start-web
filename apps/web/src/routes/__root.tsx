@@ -6,7 +6,7 @@ import appCss from "../styles.css?url";
 import { ThemeProvider } from "#/components/theme/theme-provider";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { Toaster } from "#/components/ui/sonner";
-
+import { TooltipProvider } from "#/components/ui/tooltip";
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -19,7 +19,16 @@ export const Route = createRootRoute({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "TanStack Start Starter",
+				title: "Glowna — Salon",
+			},
+			{
+				name: "description",
+				content:
+					"Glowna is an AI receptionist for salons and spas — bookings handled by chat or voice, while you work.",
+			},
+			{
+				name: "theme-color",
+				content: "#0b1220",
 			},
 		],
 		links: [
@@ -41,11 +50,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
 				<ClerkProvider>
 					<ThemeProvider defaultTheme="system" storageKey="theme">
-						
-
-						{children}
-					
-						<Toaster/>
+						<TooltipProvider delayDuration={150}>
+							{children}
+							<Toaster />
+						</TooltipProvider>
 					</ThemeProvider>
 				</ClerkProvider>
 

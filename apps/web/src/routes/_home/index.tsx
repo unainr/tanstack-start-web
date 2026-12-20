@@ -1,12 +1,14 @@
-import { SalonForm } from "#/modules/salons/ui/components/salons-form";
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_home/")({ component: App });
+import OrbitHero from "#/modules/home/ui/components/hero-section";
 
-function App() {
+export const Route = createFileRoute("/_home/")({ component: LandingPage });
+
+function LandingPage() {
 	return (
-		<main className="flex min-h-screen flex-col items-center gap-8   lg:flex-row lg:items-start lg:justify-center">
-			<SalonForm />
-		</main>
+		<OrbitHero
+  primaryHref="/salons"   // your create or sign-up route
+  secondaryHref="#how-it-works"
+/>
 	);
 }

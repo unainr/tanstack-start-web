@@ -1,6 +1,20 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useForm } from "@tanstack/react-form";
+import {
+	Coins,
+	Globe,
+	ImageIcon,
+	Loader2,
+	Mail,
+	MapPin,
+	Phone,
+	RotateCcw,
+	Store,
+	Trash2,
+	type LucideIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,37 +51,51 @@ import { salonFormSchema } from "../../schema/form-schema";
 import { useCreateSalons, useUpdateSalon } from "../../hooks/use-create-salons";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
+import { CURRENCIES, TIMEZONES, type SalonFormProps, type SalonFormValues } from "#/lib/utils";
 
-const TIMEZONES = [
-	"Asia/Karachi",
-	"Asia/Dubai",
-	"Asia/Riyadh",
-	"Europe/London",
-	"America/New_York",
-	"America/Los_Angeles",
-	"Australia/Sydney",
-];
-const CURRENCIES = ["PKR", "USD", "GBP", "AED", "SAR", "EUR"];
+// ---------- small UI helpers ----------
 
-export type SalonFormValues = {
-	name: string;
-	logo: string | null;
-	logoFileId: string | null;
+// a titled block of the form: icon tile + heading + fields
+function Section({
+	icon: Icon,
+	title,
+	description,
+	children,
+}: {
+	icon: LucideIcon;
+	title: string;
 	description: string;
-	address: string;
-	phone: string;
-	email: string;
-	timezone: string;
-	currency: string;
-};
+	children: ReactNode;
+}) {
+	return (
+		<section className="space-y-5">
+			<div className="flex items-center gap-3">
+				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+					<Icon className="size-4" />
+				</div>
+				<div>
+					<h3 className="text-sm leading-none font-semibold">{title}</h3>
+					<p className="mt-1.5 text-xs text-muted-foreground">{description}</p>
+				</div>
+			</div>
+			<FieldGroup>{children}</FieldGroup>
+		</section>
+	);
+}
 
-type SalonFormProps = {
-	defaultValues?: Partial<SalonFormValues>;
-	salonId?: string;
-	title?: string;
-	description?: string;
-	submitLabel?: string;
-};
+// an Input with a leading icon
+function IconInput({
+	icon: Icon,
+	className,
+	...props
+}: { icon: LucideIcon } & React.ComponentProps<typeof Input>) {
+	return (
+		<div className="relative">
+			<Icon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+			<Input {...props} className={"pl-9 " + (className ?? "")} />
+		</div>
+	);
+}
 
 export function SalonForm({
 	defaultValues,
@@ -80,6 +108,7 @@ export function SalonForm({
 	const { mutate, isPending } = useCreateSalons();
 	const update = useUpdateSalon(salonId || "");
 	const isEdit = Boolean(salonId);
+	const saving = isPending || update.isPending;
 	const form = useForm({
 		defaultValues: {
 			name: "",
@@ -104,7 +133,7 @@ export function SalonForm({
 						onSuccess: () => {
 							toast.success("Salon updated");
 							form.reset(value); // keep the saved values, mark the form clean
-              navigate({ to: "/salons" })   // back to the list
+							navigate({ to: "/salons" }); // back to the list
 						},
 					},
 				);
@@ -113,7 +142,7 @@ export function SalonForm({
 					onSuccess: () => {
 						toast.success("salon created successfully");
 						form.reset();
-            navigate({ to: "/salons" })   // back to the list
+						navigate({ to: "/salons" }); // back to the list
 					},
 				});
 			}
@@ -121,27 +150,40 @@ export function SalonForm({
 	});
 
 	return (
-		<Card className="w-full sm:max-w-xl">
-			<CardHeader>
-				<CardTitle>
-					{title ?? (isEdit ? "Edit salon" : "Create your salon")}
-				</CardTitle>
-				<CardDescription>
-					{description ??
-						(isEdit
-							? "Update your salon details."
-							: "Add your salon details. You can change them anytime.")}
-				</CardDescription>
+		<Card className="w-full gap-0 overflow-hidden p-0 shadow-sm">
+			{/* header */}
+			<CardHeader className="border-b bg-linear-to-b from-muted/50 to-transparent px-6 py-6">
+				<div className="flex items-center gap-4">
+					<div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+						<Store className="size-5" />
+					</div>
+					<div className="space-y-1">
+						<CardTitle className="text-xl tracking-tight">
+							{title ?? (isEdit ? "Edit salon" : "Create your salon")}
+						</CardTitle>
+						<CardDescription>
+							{description ??
+								(isEdit
+									? "Update your salon details."
+									: "Add your salon details. You can change them anytime.")}
+						</CardDescription>
+					</div>
+				</div>
 			</CardHeader>
 
-			<CardContent>
+			<CardContent className="px-6 py-8">
 				<form
 					id="salon-form"
+					className="space-y-8"
 					onSubmit={(e) => {
 						e.preventDefault();
 						form.handleSubmit();
 					}}>
-					<FieldGroup>
+					{/* ---------- Branding ---------- */}
+					<Section
+						icon={ImageIcon}
+						title="Branding"
+						description="How your salon appears to customers.">
 						{/* Logo */}
 						<form.Field
 							name="logo"
@@ -149,12 +191,18 @@ export function SalonForm({
 								<Field>
 									<FieldLabel>Logo (optional)</FieldLabel>
 									{field.state.value ? (
-										<div className="flex items-center gap-4">
+										<div className="flex items-center gap-4 rounded-xl border bg-muted/30 p-3">
 											<img
 												src={field.state.value}
 												alt="Salon logo"
-												className="size-20 rounded-lg border object-cover"
+												className="size-20 rounded-xl border bg-background object-cover shadow-sm"
 											/>
+											<div className="flex-1">
+												<p className="text-sm font-medium">Logo uploaded</p>
+												<p className="text-xs text-muted-foreground">
+													Shown on your public booking page.
+												</p>
+											</div>
 											<Button
 												type="button"
 												variant="outline"
@@ -163,18 +211,21 @@ export function SalonForm({
 													field.handleChange(null);
 													form.setFieldValue("logoFileId", null);
 												}}>
-												Remove logo
+												<Trash2 />
+												Remove
 											</Button>
 										</div>
 									) : (
-										<ImageUploader
-											multiple={false}
-											folder="/salons"
-											onUploaded={({ url, fileId }) => {
-												field.handleChange(url);
-												form.setFieldValue("logoFileId", fileId);
-											}}
-										/>
+										<div className="rounded-xl border border-dashed bg-muted/30 p-4 transition-colors hover:bg-muted/50">
+											<ImageUploader
+												multiple={false}
+												folder="/salons"
+												onUploaded={({ url, fileId }) => {
+													field.handleChange(url);
+													form.setFieldValue("logoFileId", fileId);
+												}}
+											/>
+										</div>
 									)}
 									<FieldDescription>
 										A square image works best.
@@ -192,7 +243,8 @@ export function SalonForm({
 								return (
 									<Field data-invalid={isInvalid}>
 										<FieldLabel htmlFor={field.name}>Salon name</FieldLabel>
-										<Input
+										<IconInput
+											icon={Store}
 											id={field.name}
 											name={field.name}
 											value={field.state.value}
@@ -216,6 +268,7 @@ export function SalonForm({
 							children={(field) => {
 								const isInvalid =
 									field.state.meta.isTouched && !field.state.meta.isValid;
+								const length = field.state.value.length;
 								return (
 									<Field data-invalid={isInvalid}>
 										<FieldLabel htmlFor={field.name}>
@@ -234,8 +287,12 @@ export function SalonForm({
 												aria-invalid={isInvalid}
 											/>
 											<InputGroupAddon align="block-end">
-												<InputGroupText className="tabular-nums">
-													{field.state.value.length}/500 characters
+												<InputGroupText
+													className={
+														"tabular-nums " +
+														(length > 500 ? "text-destructive" : "")
+													}>
+													{length}/500 characters
 												</InputGroupText>
 											</InputGroupAddon>
 										</InputGroup>
@@ -246,7 +303,15 @@ export function SalonForm({
 								);
 							}}
 						/>
+					</Section>
 
+					<hr className="border-border" />
+
+					{/* ---------- Contact ---------- */}
+					<Section
+						icon={MapPin}
+						title="Contact & location"
+						description="Where customers can find and reach you.">
 						{/* Address */}
 						<form.Field
 							name="address"
@@ -256,7 +321,8 @@ export function SalonForm({
 								return (
 									<Field data-invalid={isInvalid}>
 										<FieldLabel htmlFor={field.name}>Address</FieldLabel>
-										<Input
+										<IconInput
+											icon={MapPin}
 											id={field.name}
 											name={field.name}
 											value={field.state.value}
@@ -275,7 +341,7 @@ export function SalonForm({
 						/>
 
 						{/* Phone + Email */}
-						<div className="grid gap-4 sm:grid-cols-2">
+						<div className="grid gap-5 sm:grid-cols-2">
 							<form.Field
 								name="phone"
 								children={(field) => {
@@ -286,7 +352,8 @@ export function SalonForm({
 											<FieldLabel htmlFor={field.name}>
 												Contact phone
 											</FieldLabel>
-											<Input
+											<IconInput
+												icon={Phone}
 												id={field.name}
 												name={field.name}
 												type="tel"
@@ -315,7 +382,8 @@ export function SalonForm({
 											<FieldLabel htmlFor={field.name}>
 												Contact email (optional)
 											</FieldLabel>
-											<Input
+											<IconInput
+												icon={Mail}
 												id={field.name}
 												name={field.name}
 												type="email"
@@ -334,9 +402,16 @@ export function SalonForm({
 								}}
 							/>
 						</div>
+					</Section>
 
-						{/* Timezone + Currency */}
-						<div className="grid gap-4 sm:grid-cols-2">
+					<hr className="border-border" />
+
+					{/* ---------- Regional ---------- */}
+					<Section
+						icon={Globe}
+						title="Regional settings"
+						description="Controls booking times and prices.">
+						<div className="grid gap-5 sm:grid-cols-2">
 							<form.Field
 								name="timezone"
 								children={(field) => {
@@ -350,8 +425,10 @@ export function SalonForm({
 												onValueChange={field.handleChange}>
 												<SelectTrigger
 													id={field.name}
+													className="w-full"
 													onBlur={field.handleBlur}
 													aria-invalid={isInvalid}>
+													<Globe className="size-4 text-muted-foreground" />
 													<SelectValue />
 												</SelectTrigger>
 												<SelectContent>
@@ -386,8 +463,10 @@ export function SalonForm({
 												onValueChange={field.handleChange}>
 												<SelectTrigger
 													id={field.name}
+													className="w-full"
 													onBlur={field.handleBlur}
 													aria-invalid={isInvalid}>
+													<Coins className="size-4 text-muted-foreground" />
 													<SelectValue />
 												</SelectTrigger>
 												<SelectContent>
@@ -398,6 +477,9 @@ export function SalonForm({
 													))}
 												</SelectContent>
 											</Select>
+											<FieldDescription>
+												Used for service prices.
+											</FieldDescription>
 											{isInvalid && (
 												<FieldError errors={field.state.meta.errors} />
 											)}
@@ -406,21 +488,26 @@ export function SalonForm({
 								}}
 							/>
 						</div>
-					</FieldGroup>
+					</Section>
 				</form>
 			</CardContent>
 
-			<CardFooter>
-				<Field orientation="horizontal">
-					<Button type="button" variant="outline" onClick={() => form.reset()}>
-						Reset
-					</Button>
-					<Button type="submit" form="salon-form" disabled={isPending}>
-						{isPending
-							? "Saving..."
-							: (submitLabel ?? (isEdit ? "Save changes" : "Create salon"))}
-					</Button>
-				</Field>
+			{/* footer */}
+			<CardFooter className="flex items-center justify-between gap-2 border-t bg-muted/40 px-6 py-4">
+				<Button
+					type="button"
+					variant="ghost"
+					className="text-muted-foreground"
+					onClick={() => form.reset()}>
+					<RotateCcw />
+					Reset
+				</Button>
+				<Button type="submit" form="salon-form" disabled={saving}>
+					{saving && <Loader2 className="animate-spin" />}
+					{saving
+						? "Saving..."
+						: (submitLabel ?? (isEdit ? "Save changes" : "Create salon"))}
+				</Button>
 			</CardFooter>
 		</Card>
 	);
