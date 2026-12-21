@@ -121,6 +121,8 @@ export type BookingDraft = {
   date?: string;
   customerName?: string;
   customerPhone?: string;
+  failedLookups?: number; // wrong phone/code attempts, used by the reschedule flow
+
 };
 
 //-----------------------------------------------------------------------------//

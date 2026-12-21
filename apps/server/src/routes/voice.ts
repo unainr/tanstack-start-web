@@ -53,6 +53,8 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 					timezone: salon.timezone,
 					currency: salon.currency,
 					sessionId: session.id,
+					bookingSecret: c.env.VOICE_TOKEN_SECRET,   // NEW
+
 				})
 			: null;
 

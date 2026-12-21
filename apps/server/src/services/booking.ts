@@ -131,3 +131,74 @@ export async function createBooking(db: Db, input: BookingInput) {
         throw error;
     }
 }
+
+
+export async function rescheduleAppointment(
+	db: Db,
+	input: { salonId: string; appointmentId: string; start: string; skipNotice?: boolean },
+) {
+	const startDate = new Date(input.start);
+	if (Number.isNaN(startDate.getTime())) throw new BookingError("Invalid start time", 400);
+
+	const [appt] = await db
+		.select()
+		.from(appointments)
+		.where(and(eq(appointments.id, input.appointmentId), eq(appointments.salonId, input.salonId)));
+	if (!appt) throw new BookingError("Appointment not found", 404);
+	if (appt.status !== "confirmed") {
+		throw new BookingError("Only confirmed appointments can be rescheduled", 409);
+	}
+	if (appt.endAt.getTime() < Date.now()) {
+		throw new BookingError("Past appointments can't be rescheduled", 409);
+	}
+	if (startDate.getTime() === appt.startAt.getTime()) {
+		throw new BookingError("That's already the current time", 400);
+	}
+
+	const [salon] = await db
+		.select({ timezone: salons.timezone })
+		.from(salons)
+		.where(eq(salons.id, input.salonId));
+	if (!salon) throw new BookingError("Salon not found", 404);
+
+	// keep the original length, even if the service was edited since
+	const durationMin = Math.round((appt.endAt.getTime() - appt.startAt.getTime()) / 60_000);
+
+	// recheck availability for the same staff member, ignoring this appointment itself
+	let slots: Awaited<ReturnType<typeof getAvailableSlots>>["slots"];
+	try {
+		({ slots } = await getAvailableSlots(db, {
+			salonId: input.salonId,
+			durationMin,
+			date: localDateOf(startDate, salon.timezone),
+			staffId: appt.staffId,
+			excludeAppointmentId: appt.id,
+			skipNotice: input.skipNotice ?? true, // owners skip the notice rule, customers don't
+		}));
+	} catch (error) {
+		if (error instanceof AvailabilityError) throw new BookingError(error.message, error.status);
+		throw error;
+	}
+	if (!slots.some((s) => s.start === startDate.toISOString())) {
+		throw new BookingError("That time isn't available", 409);
+	}
+
+	try {
+		const [updated] = await db
+			.update(appointments)
+			.set({
+				startAt: startDate,
+				endAt: new Date(startDate.getTime() + durationMin * 60_000),
+			})
+			.where(and(eq(appointments.id, appt.id), eq(appointments.status, "confirmed")))
+			.returning();
+		if (!updated) throw new BookingError("Appointment not found", 404);
+		return updated;
+	} catch (error) {
+		// the database refused an overlapping booking: someone took that slot a moment ago
+		if (isExclusionViolation(error)) {
+			throw new BookingError("That time was just taken. Please choose another.", 409);
+		}
+		throw error;
+	}
+}

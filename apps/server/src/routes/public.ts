@@ -195,6 +195,8 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 					timezone: salon.timezone,
 					currency: salon.currency,
 					sessionId: id,
+					bookingSecret: c.env.VOICE_TOKEN_SECRET,   // NEW
+
 				}),
 				stopWhen: stepCountIs(3), // lets the model call several tools in one turn
 				temperature: 0.3,

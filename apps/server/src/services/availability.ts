@@ -1,10 +1,8 @@
-import { and, eq, gt, inArray, lt } from "drizzle-orm";
+import { and, eq, gt, inArray, lt, ne } from "drizzle-orm";
 import { getDb } from "../db";
 import { appointments, salons, services, staff, timeSlots } from "../db/schema";
 import { dayOfWeekOf, formatLocalTime, zonedToUtc } from "../lib/time";
 import { generateStarts } from "../lib/slots";
-
-
 
 type Db = ReturnType<typeof getDb>;
 
@@ -20,7 +18,16 @@ export class AvailabilityError extends Error {
 
 export async function getAvailableSlots(
 	db: Db,
-	input: { salonId: string; serviceId: string; date: string; staffId?: string; now?: Date },
+	input: {
+		salonId: string;
+		date: string;
+		serviceId?: string;
+		durationMin?: number; // used instead of a service (rescheduling keeps the old length)
+		staffId?: string;
+		excludeAppointmentId?: string; // ignore this appointment when checking for clashes
+		skipNotice?: boolean; // owner moves: block the past, not the minimum-notice window
+		now?: Date;
+	},
 ) {
 	const now = input.now ?? new Date();
 
@@ -30,17 +37,26 @@ export async function getAvailableSlots(
 		.where(eq(salons.id, input.salonId));
 	if (!salon) throw new AvailabilityError("Salon not found");
 
-	const [service] = await db
-		.select()
-		.from(services)
-		.where(
-			and(
-				eq(services.id, input.serviceId),
-				eq(services.salonId, input.salonId),
-				eq(services.isActive, true),
-			),
-		);
-	if (!service) throw new AvailabilityError("Service not found");
+	let durationMin: number;
+	let priceMinor = 0;
+	if (input.durationMin !== undefined) {
+		durationMin = input.durationMin;
+	} else {
+		if (!input.serviceId) throw new AvailabilityError("Service not found");
+		const [service] = await db
+			.select()
+			.from(services)
+			.where(
+				and(
+					eq(services.id, input.serviceId),
+					eq(services.salonId, input.salonId),
+					eq(services.isActive, true),
+				),
+			);
+		if (!service) throw new AvailabilityError("Service not found");
+		durationMin = service.durationMin;
+		priceMinor = service.priceMinor;
+	}
 
 	// active staff only (one specific person if the customer asked for them)
 	const staffRows = await db
@@ -60,8 +76,8 @@ export async function getAvailableSlots(
 	const result = (slots: { start: string; end: string; label: string; staffIds: string[] }[]) => ({
 		date: input.date,
 		timezone: salon.timezone,
-		durationMin: service.durationMin,
-		priceMinor: service.priceMinor,
+		durationMin,
+		priceMinor,
 		slots,
 	});
 
@@ -81,7 +97,7 @@ export async function getAvailableSlots(
 	const dayEnd = zonedToUtc(input.date, hours.endTime.slice(0, 5), salon.timezone).getTime();
 
 	if (dayStart > now.getTime() + MAX_ADVANCE_DAYS * 86_400_000) return result([]);
-	const earliest = now.getTime() + MIN_NOTICE_MIN * 60_000;
+	const earliest = input.skipNotice ? now.getTime() : now.getTime() + MIN_NOTICE_MIN * 60_000;
 
 	// confirmed appointments overlapping that day, for the staff we care about
 	const staffIds = staffRows.map((s) => s.id);
@@ -94,6 +110,7 @@ export async function getAvailableSlots(
 				eq(appointments.status, "confirmed"),
 				lt(appointments.startAt, new Date(dayEnd)),
 				gt(appointments.endAt, new Date(dayStart)),
+				input.excludeAppointmentId ? ne(appointments.id, input.excludeAppointmentId) : undefined,
 			),
 		);
 
@@ -108,7 +125,7 @@ export async function getAvailableSlots(
 			dayStart,
 			dayEnd,
 			intervalMin: hours.slotLengthMin,
-			durationMin: service.durationMin,
+			durationMin,
 			busy,
 			earliest,
 		});
@@ -119,7 +136,7 @@ export async function getAvailableSlots(
 		}
 	}
 
-	const durationMs = service.durationMin * 60_000;
+	const durationMs = durationMin * 60_000;
 	const slots = [...startsMap.entries()]
 		.sort((a, b) => a[0] - b[0])
 		.map(([start, ids]) => ({
