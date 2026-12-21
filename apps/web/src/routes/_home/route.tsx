@@ -1,3 +1,4 @@
+import Footer from "#/components/layouts/footer";
 import { MainHeader } from "#/components/layouts/main-header";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
@@ -10,6 +11,7 @@ function RouteComponent() {
 		<>
 			<MainHeader />
 			<Outlet />
+			<Footer/>
 		</>
 	);
 }

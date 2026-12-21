@@ -13,10 +13,10 @@ import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
 import { Route as HomeRouteRouteImport } from './routes/_home/route'
-import { Route as AuthSignUpsplatRouteImport } from './routes/_auth/sign-up$'
 import { Route as HomeIndexRouteImport } from './routes/_home/index'
 import { Route as HomeAboutRouteImport } from './routes/_home/about'
 import { Route as AuthSignInSplatRouteImport } from './routes/_auth/sign-in.$'
+import { Route as AuthSignUpSplatRouteImport } from './routes/_auth/sign-up.$'
 import { Route as DashboardSalonsIndexRouteImport } from './routes/_dashboard/salons/index'
 import { Route as DashboardSalonsSalonsIdRouteImport } from './routes/_dashboard/salons/$salonsId'
 import { Route as DashboardSalonsAppointmentsRouteImport } from './routes/_dashboard/salons/appointments'
@@ -43,11 +43,6 @@ const HomeRouteRoute = HomeRouteRouteImport.update({
   id: '/_home',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthSignUpsplatRoute = AuthSignUpsplatRouteImport.update({
-  id: '/sign-up$',
-  path: '/sign-up$',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
 const HomeIndexRoute = HomeIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -61,6 +56,11 @@ const HomeAboutRoute = HomeAboutRouteImport.update({
 const AuthSignInSplatRoute = AuthSignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthSignUpSplatRoute = AuthSignUpSplatRouteImport.update({
+  id: '/sign-up/$',
+  path: '/sign-up/$',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const DashboardSalonsIndexRoute = DashboardSalonsIndexRouteImport.update({
@@ -109,9 +109,9 @@ const DashboardSalonsStaffRoute = DashboardSalonsStaffRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof HomeIndexRoute
   '/$slug': typeof SlugRoute
-  '/sign-up$': typeof AuthSignUpsplatRoute
   '/about': typeof HomeAboutRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
+  '/sign-up/$': typeof AuthSignUpSplatRoute
   '/salons/$salonsId': typeof DashboardSalonsSalonsIdRoute
   '/salons/appointments': typeof DashboardSalonsAppointmentsRoute
   '/salons/new': typeof DashboardSalonsNewRoute
@@ -124,9 +124,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof HomeIndexRoute
   '/$slug': typeof SlugRoute
-  '/sign-up$': typeof AuthSignUpsplatRoute
   '/about': typeof HomeAboutRoute
   '/sign-in/$': typeof AuthSignInSplatRoute
+  '/sign-up/$': typeof AuthSignUpSplatRoute
   '/salons/$salonsId': typeof DashboardSalonsSalonsIdRoute
   '/salons/appointments': typeof DashboardSalonsAppointmentsRoute
   '/salons/new': typeof DashboardSalonsNewRoute
@@ -142,10 +142,10 @@ export interface FileRoutesById {
   '/_dashboard': typeof DashboardRouteRouteWithChildren
   '/_home': typeof HomeRouteRouteWithChildren
   '/$slug': typeof SlugRoute
-  '/_auth/sign-up$': typeof AuthSignUpsplatRoute
   '/_home/about': typeof HomeAboutRoute
   '/_home/': typeof HomeIndexRoute
   '/_auth/sign-in/$': typeof AuthSignInSplatRoute
+  '/_auth/sign-up/$': typeof AuthSignUpSplatRoute
   '/_dashboard/salons/$salonsId': typeof DashboardSalonsSalonsIdRoute
   '/_dashboard/salons/appointments': typeof DashboardSalonsAppointmentsRoute
   '/_dashboard/salons/new': typeof DashboardSalonsNewRoute
@@ -160,9 +160,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$slug'
-    | '/sign-up$'
     | '/about'
     | '/sign-in/$'
+    | '/sign-up/$'
     | '/salons/$salonsId'
     | '/salons/appointments'
     | '/salons/new'
@@ -175,9 +175,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$slug'
-    | '/sign-up$'
     | '/about'
     | '/sign-in/$'
+    | '/sign-up/$'
     | '/salons/$salonsId'
     | '/salons/appointments'
     | '/salons/new'
@@ -192,10 +192,10 @@ export interface FileRouteTypes {
     | '/_dashboard'
     | '/_home'
     | '/$slug'
-    | '/_auth/sign-up$'
     | '/_home/about'
     | '/_home/'
     | '/_auth/sign-in/$'
+    | '/_auth/sign-up/$'
     | '/_dashboard/salons/$salonsId'
     | '/_dashboard/salons/appointments'
     | '/_dashboard/salons/new'
@@ -243,13 +243,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_auth/sign-up$': {
-      id: '/_auth/sign-up$'
-      path: '/sign-up$'
-      fullPath: '/sign-up$'
-      preLoaderRoute: typeof AuthSignUpsplatRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
     '/_home/': {
       id: '/_home/'
       path: '/'
@@ -269,6 +262,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in/$'
       fullPath: '/sign-in/$'
       preLoaderRoute: typeof AuthSignInSplatRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/sign-up/$': {
+      id: '/_auth/sign-up/$'
+      path: '/sign-up/$'
+      fullPath: '/sign-up/$'
+      preLoaderRoute: typeof AuthSignUpSplatRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/_dashboard/salons/': {
@@ -331,13 +331,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteRouteChildren {
-  AuthSignUpsplatRoute: typeof AuthSignUpsplatRoute
   AuthSignInSplatRoute: typeof AuthSignInSplatRoute
+  AuthSignUpSplatRoute: typeof AuthSignUpSplatRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthSignUpsplatRoute: AuthSignUpsplatRoute,
   AuthSignInSplatRoute: AuthSignInSplatRoute,
+  AuthSignUpSplatRoute: AuthSignUpSplatRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
