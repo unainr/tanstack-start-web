@@ -11,7 +11,15 @@ export function formatDateTime(iso: string, timeZone: string) {
 	}).format(new Date(iso));
 }
 
-
+// "2026-12-21": the calendar date of an instant in a given timezone
+export function localDate(iso: string, timeZone: string) {
+	return new Intl.DateTimeFormat("en-CA", {
+		timeZone,
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit",
+	}).format(new Date(iso));
+}
 
 export const TIMEZONES = [
 	"Asia/Karachi",

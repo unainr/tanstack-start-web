@@ -5,10 +5,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatPrice } from "#/lib/format";
 import { cn, formatDateTime } from "#/lib/utils";
 import { CancelAppointmentButton } from "./cancel-appointment-button";
+import { RescheduleDialog } from "./reschedule-dialog";
 
 type AppointmentCardProps = {
 	timezone: string;
 	currency: string;
+	salonName: string          // NEW
 	appointment: {
 		id: string;
 		startAt: string;
@@ -26,6 +28,7 @@ export function AppointmentCard({
 	appointment: a,
 	timezone,
 	currency,
+	salonName,
 	canCancel,
 }: AppointmentCardProps) {
 	const isCancelled = a.status === "cancelled";
@@ -93,10 +96,13 @@ export function AppointmentCard({
 							</Badge>
 						)}
 						{canCancel && (
+							<>
+							<RescheduleDialog appointment={a} salonName={salonName} timezone={timezone} />
 							<CancelAppointmentButton
 								id={a.id}
 								customerName={a.customerName}
-							/>
+								/>
+								</>
 						)}
 					</div>
 				</div>
