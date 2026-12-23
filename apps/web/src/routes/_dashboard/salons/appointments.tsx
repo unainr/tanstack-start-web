@@ -145,6 +145,7 @@ function AppointmentsPage() {
 							appointment={a}
 							timezone={salon?.timezone ?? "Asia/Karachi"}
 							currency={salon?.currency ?? "PKR"}
+							salonName={salon?.name ?? ""}
 							canCancel={range === "upcoming"}
 						/>
 					))}
